@@ -4,7 +4,7 @@ export const COOKIE_ACTIVIDAD = 'phpro_ultima_actividad'
 export const COOKIE_COPROPIEDAD = 'phpro_copropiedad_activa'
 
 /** Rutas que se pueden ver sin sesión iniciada. */
-export const RUTAS_PUBLICAS = ['/ingresar', '/recuperar', '/auth/confirmar']
+export const RUTAS_PUBLICAS = ['/ingresar', '/recuperar', '/auth/confirmar', '/auth/sesion-enlace']
 
 /** Rutas con sesión a las que se puede llegar sin haber hecho el segundo paso. */
 export const RUTAS_SIN_MFA = ['/verificar', '/salir']
