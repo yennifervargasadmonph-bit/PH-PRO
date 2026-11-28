@@ -58,7 +58,7 @@ export async function proxy(request: NextRequest) {
     const envioIp = await consumir(`envio:ip:${ip}`, LIMITES.envioIp)
     if (!envioIp.permitido) return demasiadas(envioIp)
   }
-  if (ruta === '/auth/confirmar') {
+  if (ruta === '/auth/confirmar' || ruta === '/auth/sesion-enlace') {
     const enlace = await consumir(`enlace:ip:${ip}`, LIMITES.enlaceIp)
     if (!enlace.permitido) return demasiadas(enlace)
   }
@@ -93,6 +93,14 @@ export async function proxy(request: NextRequest) {
     const r = NextResponse.redirect(u)
     respuesta.cookies.getAll().forEach((c) => r.cookies.set(c))
     return proteger(r)
+  }
+
+  // Si Supabase usa el Site URL en lugar del redirectTo (plantilla por defecto), el ?code= llega a / o
+  // a /ingresar: se pasa a /auth/confirmar, que lo canjea.
+  if ((ruta === '/' || ruta === '/ingresar') && request.nextUrl.searchParams.has('code')) {
+    const u = new URL('/auth/confirmar', request.url)
+    u.searchParams.set('code', request.nextUrl.searchParams.get('code')!)
+    return proteger(NextResponse.redirect(u))
   }
 
   if (!conSesion) {

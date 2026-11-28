@@ -218,11 +218,12 @@ La primera persona que ingresa crea su organización; quien la crea queda como p
   `NEXT_PUBLIC_SITE_URL` (la dirección pública, sin barra final). Nunca la llave `service_role`.
 - En Supabase > Authentication > URL Configuration: Site URL = esa dirección y Redirect URL
   `https://ph-pro-eosin.vercel.app/**`.
-- Authentication > Emails: las plantillas **Reset password** e **Invite user** deben apuntar a `/auth/confirmar`
-  con `token_hash` (así funcionan aunque el correo se abra en otro navegador y aunque se envíen desde el panel):
-  - Reset password: `{{ .SiteURL }}/auth/confirmar?token_hash={{ .TokenHash }}&type=recovery&siguiente=/nueva-clave`
-  - Invite user: `{{ .SiteURL }}/auth/confirmar?token_hash={{ .TokenHash }}&type=invite&siguiente=/nueva-clave`
-  Con la plantilla por defecto los tokens llegan en `#access_token=…`; `/ingresar` los borra y pide un enlace nuevo.
+- Correos de Supabase (recuperación e invitación): sin SMTP propio las plantillas no se pueden editar y el
+  enlace devuelve los tokens en el fragmento (`#access_token=…&type=recovery`). `/ingresar` los lee en el
+  navegador, los borra de la barra de direcciones y los envía a `/auth/sesion-enlace` (POST, mismo origen,
+  límite por IP), que valida la sesión con Supabase, fija la marca de actividad y lleva a `/nueva-clave`.
+  Un `?code=` que llegue a `/` o `/ingresar` se pasa a `/auth/confirmar`. Con SMTP propio se puede usar
+  `{{ .SiteURL }}/auth/confirmar?token_hash={{ .TokenHash }}&type=recovery&siguiente=/nueva-clave`.
 
 ## Pruebas
 
